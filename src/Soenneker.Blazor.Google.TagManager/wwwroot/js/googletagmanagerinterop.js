@@ -18,30 +18,30 @@ function toConsentState(settings, includeWaitForUpdate) {
     return state;
 }
 
-function pushConsent(command, settings, includeWaitForUpdate) {
-    function gtag() {
-        getDataLayer().push(arguments);
-    }
+function gtag() {
+    getDataLayer().push(arguments);
+}
 
+function pushConsent(command, settings, includeWaitForUpdate) {
     gtag("consent", command, toConsentState(settings, includeWaitForUpdate));
 }
 
 export function init(gtmId) {
-    const alreadyLoaded = Array.from(document.scripts).some(script => {
-        if (!script.src) {
-            return false;
+    const scripts = document.scripts;
+    for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].src;
+        if (!src) {
+            continue;
         }
 
-        const url = new URL(script.src, document.baseURI);
-        return url.hostname === "www.googletagmanager.com" && url.pathname === "/gtm.js" && url.searchParams.get("id") === gtmId;
-    });
-
-    if (alreadyLoaded) {
-        return;
+        const url = new URL(src, document.baseURI);
+        if (url.hostname === "www.googletagmanager.com" && url.pathname === "/gtm.js" && url.searchParams.get("id") === gtmId) {
+            return;
+        }
     }
 
     getDataLayer().push({
-        "gtm.start": new Date().getTime(),
+        "gtm.start": Date.now(),
         event: "gtm.js"
     });
 
